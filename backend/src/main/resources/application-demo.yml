@@ -1,0 +1,8 @@
+# Dati e credenziali finti, solo per provare l'applicazione.
+server.servlet.session.cookie.secure: false
+springdoc:
+  swagger-ui.enabled: true
+  api-docs.enabled: true
+salon:
+  admin-email: admin@ciuffo.test
+  admin-password: demo-admin

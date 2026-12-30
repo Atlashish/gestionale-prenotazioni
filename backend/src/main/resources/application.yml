@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: prenotazioni
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/prenotazioni}
+    username: ${DATABASE_USER:prenotazioni}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:true}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:true}
+
+management:
+  endpoints.web.exposure.include: health
+  health.mail.enabled: false
+
+springdoc:
+  swagger-ui:
+    path: /api/docs
+    enabled: ${API_DOCS:false}
+  api-docs:
+    path: /api/openapi
+    enabled: ${API_DOCS:false}
+
+# Tutto ciò che cambia da un'attività all'altra sta qui.
+salon:
+  name: Ciuffo
+  tagline: Parrucchieri per tutti
+  address: Via dei Pettini 12, Napoli
+  phone: 081 000 0000
+  time-zone: Europe/Rome
+  public-url: ${PUBLIC_URL:http://localhost:8080}
+  mail-from: ${MAIL_FROM:prenotazioni@example.com}
+  slot-minutes: 15
+  min-notice-hours: 2
+  max-days-ahead: 60
+  cancel-notice-hours: 24
+  reminder-hours: 24
+  # Primo accesso: creato all'avvio solo se non esiste ancora nessun utente.
+  admin-email: ${ADMIN_EMAIL:}
+  admin-password: ${ADMIN_PASSWORD:}
