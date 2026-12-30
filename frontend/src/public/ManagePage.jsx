@@ -38,12 +38,12 @@ export default function ManagePage() {
         <section>
           <h1>Non troviamo questa prenotazione</h1>
           <p>Controlla di aver copiato tutto il link ricevuto via email.</p>
-          <Link className="primary" to="/">Prenota un appuntamento</Link>
+          <Link className="primary" to="/prenota">Prenota un appuntamento</Link>
         </section>
       )}
       {booking && (
         <section className="receipt">
-          <h1>{justBooked ? 'Fatto, ti aspettiamo' : HEADINGS[booking.status]}</h1>
+          <h1>{justBooked ? 'Prenotazione confermata' : HEADINGS[booking.status]}</h1>
           <p className={`receipt-when ${booking.status === 'CANCELLED' ? 'struck' : ''}`}>
             {longDate(booking.startsAt)}<br />dalle {time(booking.startsAt)} alle {time(booking.endsAt)}
           </p>
@@ -63,7 +63,7 @@ export default function ManagePage() {
           {booking.status === 'CONFIRMED' && !booking.cancellable && salon && (
             <p>Mancano meno di {salon.cancelNoticeHours} ore: per cambiare o annullare chiama il {salon.phone}.</p>
           )}
-          {booking.status === 'CANCELLED' && <Link className="primary" to="/">Prenota di nuovo</Link>}
+          {booking.status === 'CANCELLED' && <Link className="primary" to="/prenota">Prenota di nuovo</Link>}
           {error && <p className="alert" role="alert">{error}</p>}
         </section>
       )}

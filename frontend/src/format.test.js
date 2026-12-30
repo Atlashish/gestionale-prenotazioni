@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { addDays, byHour, duration, fromMinutes, longDate, minutes, money, parseMoney } from './format.js';
+import {
+  addDays, byPartOfDay, duration, fromMinutes, longDate, minutes, money, parseMoney, wallClock, weekOf,
+} from './format.js';
 
 test('adds days across months and the change to summer time', () => {
   expect(addDays('2026-02-27', 2)).toBe('2026-03-01');
@@ -30,7 +32,16 @@ test('writes prices and durations', () => {
   expect(duration(90)).toBe('1 ora e 30 min');
 });
 
-test('groups slots by hour', () => {
-  const groups = byHour([{ time: '09:00:00' }, { time: '09:15:00' }, { time: '10:00:00' }]);
-  expect(groups.map((g) => [g.hour, g.slots.length])).toEqual([['09', 2], ['10', 1]]);
+test('splits slots into morning, afternoon and evening', () => {
+  const parts = byPartOfDay([{ time: '09:00:00' }, { time: '12:45:00' }, { time: '18:00:00' }]);
+  expect(parts.map((p) => [p.name, p.slots.length])).toEqual([['Mattina', 2], ['Sera', 1]]);
+});
+
+test('finds the week from Monday to Sunday, also across years', () => {
+  const week = weekOf('2027-01-03');
+  expect([week[0], week[6]]).toEqual(['2026-12-28', '2027-01-03']);
+});
+
+test("reads the salon's clock from another time zone", () => {
+  expect(wallClock('Europe/Rome', new Date('2026-07-01T22:30:00Z'))).toBe('2026-07-02T00:30');
 });

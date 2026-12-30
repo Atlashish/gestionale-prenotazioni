@@ -8,5 +8,5 @@ public interface ServiceOfferingRepository extends JpaRepository<ServiceOffering
 
     List<ServiceOffering> findAllByOrderByActiveDescNameAsc();
 
-    List<ServiceOffering> findByActiveTrueOrderByPriceCentsAsc();
+    List<ServiceOffering> findByActiveTrueOrderByPriceCentsAscNameAsc();
 }

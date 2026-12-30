@@ -34,7 +34,7 @@ public class CatalogService {
 
     @Transactional(readOnly = true)
     public List<ServiceView> activeServices() {
-        return services.findByActiveTrueOrderByPriceCentsAsc().stream().map(ServiceView::of).toList();
+        return services.findByActiveTrueOrderByPriceCentsAscNameAsc().stream().map(ServiceView::of).toList();
     }
 
     @Transactional(readOnly = true)

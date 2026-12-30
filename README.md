@@ -2,11 +2,15 @@
 
 Applicazione web per attività che lavorano su appuntamento: i clienti prenotano da soli, il negozio gestisce agenda, team, ferie e incassi da un'unica pagina.
 
-> **Progetto dimostrativo.** «Ciuffo» è un salone inventato, come tutti i nomi e i numeri nei dati di prova.
+> **Progetto dimostrativo.** «Linea 12» è un salone inventato, come tutti i nomi e i numeri nei dati di prova.
 
 *English: appointment booking app for small businesses. Spring Boot 4, PostgreSQL and React, shipped as a single deployable. Double bookings are ruled out by a database constraint, not just by a check in the code.*
 
-![Pagina di prenotazione](docs/prenota.png)
+![Pagina iniziale](docs/iniziale.png)
+
+| Prenotazione | Prodotti |
+|---|---|
+| ![Pagina di prenotazione](docs/prenota.png) | ![Prodotti](docs/prodotti.png) |
 
 ## Il problema che risolve
 
@@ -14,7 +18,7 @@ Chi prende appuntamenti al telefono si interrompe di continuo, segna due persone
 
 - **Il cliente** sceglie servizio, persona e orario in meno di un minuto, senza creare un account. Riceve un'email di conferma e un promemoria il giorno prima, e può annullare da solo fino a 24 ore prima.
 - **Chi lavora in salone** vede la propria agenda e segna chi è venuto e chi no.
-- **Il titolare** vede tutte le agende, aggiunge le prenotazioni prese al telefono, cambia listino, turni e ferie, controlla gli incassi.
+- **Il titolare** vede tutte le agende, aggiunge le prenotazioni prese al telefono, cambia listino, prodotti, turni e ferie, controlla gli incassi.
 
 | Agenda del giorno | Incassi |
 |---|---|
@@ -37,14 +41,14 @@ cd ../backend
 
 (In PowerShell l'ultimo comando è `.\mvnw spring-boot:test-run`.)
 
-- Prenotazione: <http://localhost:8080>
-- Gestione: <http://localhost:8080/admin>
+- Pagina iniziale, con prenotazione e prodotti: <http://localhost:8080>
+- Gestione: <http://localhost:8080/admin>, o dal link «Area riservata» in fondo alla pagina
 - Documentazione delle API: <http://localhost:8080/api/docs>
 
 | Accesso di prova | Email | Password |
 |---|---|---|
-| Titolare | `admin@ciuffo.test` | `demo-admin` |
-| Collaboratrice | `nina@ciuffo.test` | `demo-nina` |
+| Titolare | `admin@linea12.test` | `demo-admin` |
+| Collaboratrice | `nina@linea12.test` | `demo-nina` |
 
 I dati ripartono da zero a ogni avvio. In demo le email non partono: il testo compare nel log. Con Docker: `docker compose up --build`.
 
@@ -97,4 +101,4 @@ Il cookie di sessione viaggia solo su HTTPS.
 
 - Un limite ai tentativi di accesso e alle richieste dallo stesso indirizzo IP (oggi il limite è di 5 prenotazioni al giorno per email).
 - L'informativa privacy del cliente e la cancellazione automatica dei dati vecchi.
-- Pagamenti o acconti online, più sedi, SMS o WhatsApp.
+- Foto dei prodotti e vendita online, pagamenti o acconti, più sedi, SMS o WhatsApp.

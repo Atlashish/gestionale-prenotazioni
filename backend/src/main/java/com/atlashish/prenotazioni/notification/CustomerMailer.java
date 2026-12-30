@@ -78,7 +78,7 @@ class CustomerMailer {
             case REMINDER -> "ti ricordiamo il tuo appuntamento.";
         };
         String link = n.kind() == BookingNotice.Kind.CANCELLED
-                ? "Per prenotare di nuovo: " + salon.publicUrl()
+                ? "Per prenotare di nuovo: " + salon.publicUrl() + "/prenota"
                 : "Per rivedere o annullare la prenotazione: " + salon.publicUrl() + "/prenotazione/" + n.token();
         return """
                 Ciao %s,

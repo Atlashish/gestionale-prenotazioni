@@ -9,8 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/hanken-grotesk": "^6.0.1",
-    "@fontsource/shrikhand": "^6.0.0",
+    "@fontsource-variable/mona-sans": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.8"

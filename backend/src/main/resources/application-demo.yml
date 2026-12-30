@@ -5,5 +5,5 @@ springdoc:
   api-docs.enabled: true
 salon:
   log-emails: true
-  admin-email: admin@ciuffo.test
+  admin-email: admin@linea12.test
   admin-password: demo-admin

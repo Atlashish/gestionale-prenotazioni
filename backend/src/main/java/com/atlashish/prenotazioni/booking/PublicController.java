@@ -30,7 +30,8 @@ class PublicController {
 
     private static final int MAX_DAYS_PER_REQUEST = 31;
 
-    record SalonView(String name, String tagline, String address, String phone, LocalDate today, int maxDaysAhead,
+    record SalonView(String name, String tagline, String address, String phone, LocalDate today,
+                     String timeZone, int maxDaysAhead,
                      int cancelNoticeHours) {
     }
 
@@ -52,7 +53,7 @@ class PublicController {
     @GetMapping("/salon")
     SalonView salon() {
         return new SalonView(salon.name(), salon.tagline(), salon.address(), salon.phone(), LocalDate.now(clock),
-                salon.maxDaysAhead(), salon.cancelNoticeHours());
+                salon.timeZone().getId(), salon.maxDaysAhead(), salon.cancelNoticeHours());
     }
 
     @GetMapping("/services")

@@ -3,12 +3,21 @@ import { useNavigate } from 'react-router';
 import { api, useApi } from '../api.js';
 import { addDays, duration, longDate, money, time } from '../format.js';
 import Field from '../Field.jsx';
-import CombPicker from './CombPicker.jsx';
 import DayStrip from './DayStrip.jsx';
 import Shell from './Shell.jsx';
+import SlotPicker from './SlotPicker.jsx';
 
 const PAGE_SIZE = 14;
 const ANYONE = '';
+
+/** Tells the stylesheet where the pointer is, for the soft light on the service under it. */
+function followLight(event) {
+  const row = event.target.closest('.service');
+  if (!row) return;
+  const box = row.getBoundingClientRect();
+  row.style.setProperty('--x', `${event.clientX - box.left}px`);
+  row.style.setProperty('--y', `${event.clientY - box.top}px`);
+}
 
 export default function BookingPage() {
   const navigate = useNavigate();
@@ -92,13 +101,17 @@ export default function BookingPage() {
     if (error?.status === 409) document.getElementById('quando')?.scrollIntoView({ block: 'start' });
   }, [error]);
 
-  const ticket = (
-    <dl className="ticket" aria-live="polite">
-      <div><dt>Servizio</dt><dd>{service ? service.name : 'da scegliere'}</dd></div>
-      <div><dt>Con</dt><dd>{service ? person?.name ?? 'chi è libero' : 'da scegliere'}</dd></div>
-      <div><dt>Quando</dt><dd>{chosenSlot ? `${longDate(date)}, ${time(chosenSlot)}` : 'da scegliere'}</dd></div>
-      {service && <div className="ticket-total"><dt>In salone paghi</dt><dd>{money(service.priceCents)}</dd></div>}
-    </dl>
+  const summary = (
+    <aside className={`summary ${service ? 'started' : ''}`} aria-label="Riepilogo">
+      <h2>Il tuo appuntamento</h2>
+      <dl aria-live="polite">
+        <Row label="Servizio" value={service?.name} />
+        <Row label="Con" value={service && (person?.name ?? 'Primo disponibile')} />
+        <Row label="Data" value={chosenSlot && longDate(date)} />
+        <Row label="Ora" value={chosenSlot && time(chosenSlot)} />
+      </dl>
+      <p className="summary-total"><span>Da pagare in salone</span><b key={service?.priceCents}>{service ? money(service.priceCents) : '–'}</b></p>
+    </aside>
   );
 
   if (salonError) {
@@ -106,10 +119,10 @@ export default function BookingPage() {
   }
 
   return (
-    <Shell salon={salon} title="Prenota" aside={ticket}>
+    <Shell salon={salon} title="Prenota" aside={summary}>
       <section aria-labelledby="cosa">
-        <h1 id="cosa">Cosa facciamo?</h1>
-        <div className="services" role="radiogroup" aria-labelledby="cosa">
+        <h1 id="cosa">Scegli il servizio</h1>
+        <div className="services" role="radiogroup" aria-labelledby="cosa" onPointerMove={followLight}>
           {services?.map((s) => (
             <label className="service" key={s.id}>
               <input type="radio" name="service" checked={serviceId === s.id} onChange={() => chooseService(s.id)} />
@@ -124,9 +137,9 @@ export default function BookingPage() {
 
       {service && (
         <section aria-labelledby="chi" ref={whoRef}>
-          <h2 id="chi">Con chi?</h2>
+          <h2 id="chi">Scegli il professionista</h2>
           <div className="people" role="radiogroup" aria-labelledby="chi">
-            {[{ id: ANYONE, name: 'Chi è libero', jobTitle: 'Più orari tra cui scegliere' }, ...people].map((p) => (
+            {[{ id: ANYONE, name: 'Primo disponibile', jobTitle: 'Più orari tra cui scegliere' }, ...people].map((p) => (
               <label className="person" key={p.id}>
                 <input type="radio" name="staff" checked={staffId === String(p.id)} onChange={() => setStaffId(String(p.id))} />
                 <b>{p.name}</b>
@@ -139,7 +152,7 @@ export default function BookingPage() {
 
       {service && (
         <section aria-labelledby="quando">
-          <h2 id="quando">Quando?</h2>
+          <h2 id="quando">Scegli data e ora</h2>
           {error?.status === 409 && <p className="alert" role="alert">{error.message}</p>}
           {availability.error && <p className="alert" role="alert">{availability.error.message}</p>}
           {days && (
@@ -149,8 +162,8 @@ export default function BookingPage() {
           {days && !date && <p className="empty">In questi giorni è tutto pieno. Prova «Dopo» o un’altra persona.</p>}
           {date && (
             <>
-              <p className="slots-title">{longDate(date)}. I denti lunghi sono gli orari liberi.</p>
-              <CombPicker slots={slots} value={chosenSlot} onChange={chooseSlot} />
+              <p className="slots-title">Orari liberi {longDate(date)}</p>
+              <SlotPicker slots={slots} value={chosenSlot} onChange={chooseSlot} />
             </>
           )}
         </section>
@@ -169,7 +182,7 @@ export default function BookingPage() {
             <Field label="Telefono" error={error?.fields?.customerPhone}>
               <input type="tel" value={customer.customerPhone} onChange={setField('customerPhone')} autoComplete="tel" />
             </Field>
-            <Field label="Qualcosa da sapere? (facoltativo)" error={error?.fields?.notes}>
+            <Field label="Note per il salone (facoltative)" error={error?.fields?.notes}>
               <textarea rows="2" maxLength="500" value={customer.notes} onChange={setField('notes')} />
             </Field>
             <div className="consent">
@@ -187,5 +200,15 @@ export default function BookingPage() {
         </section>
       )}
     </Shell>
+  );
+}
+
+/** The key restarts the reveal whenever the value changes. */
+function Row({ label, value }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd key={value ?? ''} className={value ? '' : 'pending'}>{value || 'Da scegliere'}</dd>
+    </div>
   );
 }

@@ -11,6 +11,11 @@ import com.atlashish.prenotazioni.catalog.StaffMemberRepository;
 import com.atlashish.prenotazioni.catalog.TimeOff;
 import com.atlashish.prenotazioni.catalog.TimeOffRepository;
 import com.atlashish.prenotazioni.catalog.WorkingHours;
+import com.atlashish.prenotazioni.product.Product;
+import com.atlashish.prenotazioni.product.Product.Category;
+import com.atlashish.prenotazioni.product.Product.Packaging;
+import com.atlashish.prenotazioni.product.ProductController.ProductRequest;
+import com.atlashish.prenotazioni.product.ProductRepository;
 import com.atlashish.prenotazioni.security.AppUser;
 import com.atlashish.prenotazioni.security.AppUserRepository;
 import org.springframework.boot.ApplicationArguments;
@@ -45,6 +50,7 @@ class DemoDataLoader implements ApplicationRunner {
     private final StaffMemberRepository staff;
     private final TimeOffRepository timeOff;
     private final BookingRepository bookings;
+    private final ProductRepository products;
     private final AppUserRepository users;
     private final PasswordEncoder encoder;
     private final Clock clock;
@@ -52,11 +58,13 @@ class DemoDataLoader implements ApplicationRunner {
     private final Random random = new Random(7);
 
     DemoDataLoader(ServiceOfferingRepository services, StaffMemberRepository staff, TimeOffRepository timeOff,
-                   BookingRepository bookings, AppUserRepository users, PasswordEncoder encoder, Clock clock) {
+                   BookingRepository bookings, ProductRepository products, AppUserRepository users,
+                   PasswordEncoder encoder, Clock clock) {
         this.services = services;
         this.staff = staff;
         this.timeOff = timeOff;
         this.bookings = bookings;
+        this.products = products;
         this.users = users;
         this.encoder = encoder;
         this.clock = clock;
@@ -68,24 +76,33 @@ class DemoDataLoader implements ApplicationRunner {
         if (services.count() > 0) {
             return;
         }
-        var fringe = service("Ritocco frangia", "Due colpi di forbici tra un taglio e l'altro.", 15, 800);
-        var beard = service("Barba", "Panno caldo, regolazione e rasoio sui contorni.", 30, 1500);
-        var kids = service("Taglio bimbi", "Fino a 12 anni, con tutta la calma che serve.", 30, 1500);
+        var fringe = service("Ritocco frangia", "Rifinitura della sola frangia, a capello asciutto.", 15, 800);
+        var beard = service("Barba", "Panno caldo, regolazione e contorni a rasoio.", 30, 1500);
+        var kids = service("Taglio bimbi", "Taglio e asciugatura, fino a 12 anni.", 30, 1500);
         var shortCut = service("Taglio corto", "Shampoo, taglio e asciugatura.", 30, 2200);
         var longCut = service("Taglio e piega", "Shampoo, taglio e piega su capelli medi o lunghi.", 60, 4200);
-        var colour = service("Colore", "Colore completo con piega. La prima volta fai prima una prova allergia.", 120, 7500);
+        var colour = service("Colore", "Colore completo e piega. Prova allergia richiesta la prima volta.", 120, 7500);
 
         var tuesdayToSaturday = List.of(DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY,
                 DayOfWeek.SATURDAY);
-        var nina = member("Nina", "Colore e tagli lunghi", "#0077A3", List.of(fringe, kids, shortCut, longCut, colour),
+        var nina = member("Nina", "Colore e tagli lunghi", "#3F6E8C", List.of(fringe, kids, shortCut, longCut, colour),
                 shifts(tuesdayToSaturday, "09:00", "13:00", "14:00", "18:00"));
-        var tommaso = member("Tommaso", "Barba e tagli corti", "#8A4FA3", List.of(beard, kids, shortCut),
+        var tommaso = member("Tommaso", "Barba e tagli corti", "#8A6A2F", List.of(beard, kids, shortCut),
                 shifts(tuesdayToSaturday, "10:00", "14:00", "15:00", "19:00"));
-        var bea = member("Bea", "Tagli e pieghe", "#C2436B", List.of(fringe, kids, shortCut, longCut),
+        var bea = member("Bea", "Tagli e pieghe", "#8A2F42", List.of(fringe, kids, shortCut, longCut),
                 shifts(List.of(DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY),
                         "12:00", "16:00", "16:30", "20:00"));
 
-        users.save(AppUser.staff("nina@ciuffo.test", encoder.encode("demo-nina"), nina));
+        users.save(AppUser.staff("nina@linea12.test", encoder.encode("demo-nina"), nina));
+
+        product("Shampoo quotidiano", "Detergente delicato, adatto a lavaggi frequenti.", Category.CAPELLI, Packaging.BOTTLE, "250 ml", 1400, true);
+        product("Balsamo nutriente", "Ammorbidisce le lunghezze e facilita la pettinabilità.", Category.CAPELLI, Packaging.TUBE, "200 ml", 1600, true);
+        product("Maschera ristrutturante", "Trattamento settimanale per capelli colorati o secchi.", Category.CAPELLI, Packaging.JAR, "300 ml", 2400, true);
+        product("Olio da barba", "Ammorbidisce il pelo e idrata la pelle, senza ungere.", Category.BARBA, Packaging.BOTTLE, "50 ml", 1900, true);
+        product("Balsamo dopobarba", "Lenisce la pelle dopo la rasatura. Senza alcol.", Category.BARBA, Packaging.TUBE, "100 ml", 1700, true);
+        product("Cera opaca", "Tenuta forte ed effetto naturale, si elimina con un lavaggio.", Category.STYLING, Packaging.JAR, "100 ml", 1800, true);
+        product("Pomata lucida", "Tenuta media e finitura brillante per tagli classici.", Category.STYLING, Packaging.JAR, "100 ml", 1800, false);
+        product("Spray al sale marino", "Volume e texture leggera su capelli umidi.", Category.STYLING, Packaging.SPRAY, "150 ml", 1500, true);
 
         LocalDate today = LocalDate.now(clock);
         LocalDate courseDay = today.plusDays(8);
@@ -145,6 +162,11 @@ class DemoDataLoader implements ApplicationRunner {
 
     private ServiceOffering service(String name, String description, int minutes, int cents) {
         return services.save(new ServiceOffering(name, description, minutes, cents));
+    }
+
+    private void product(String name, String description, Category category, Packaging packaging, String size, int cents,
+                         boolean inStock) {
+        products.save(new Product(new ProductRequest(name, description, category, packaging, size, cents, inStock, true)));
     }
 
     private StaffMember member(String name, String title, String color, List<ServiceOffering> offered,

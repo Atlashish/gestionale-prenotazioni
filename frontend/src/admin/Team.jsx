@@ -39,7 +39,7 @@ export default function Team({ salon }) {
             {staff.map((s) => (
               <tr key={s.id} className={s.active ? '' : 'muted'}>
                 <td><span className="swatch" style={{ background: s.color }} /> <b>{s.name}</b><br /><small>{s.active ? s.jobTitle : 'Non attivo'}</small></td>
-                <td>{summary(s.shifts).map((line) => <div key={line}>{line}</div>)}</td>
+                <td>{summary(s.shifts).map((line) => <div className="hours" key={line}>{line}</div>)}</td>
                 <td>{services.filter((x) => s.serviceIds.includes(x.id)).map((x) => x.name).join(', ')}</td>
                 <td>{accounts.find((a) => a.staffId === s.id)?.email ?? 'Nessuno'}</td>
                 <td><button type="button" className="quiet" aria-label={`Modifica ${s.name}`} onClick={() => setEditing(s)}>Modifica</button></td>

@@ -45,9 +45,9 @@ springdoc:
 
 # Tutto ciò che cambia da un'attività all'altra sta qui.
 salon:
-  name: Ciuffo
-  tagline: Parrucchieri per tutti
-  address: Via dei Pettini 12, Napoli
+  name: Linea 12
+  tagline: Barbiere e parrucchiere
+  address: Via Esempio 12, Napoli
   phone: 081 000 0000
   time-zone: Europe/Rome
   public-url: ${PUBLIC_URL:http://localhost:8080}

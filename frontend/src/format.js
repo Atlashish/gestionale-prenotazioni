@@ -49,13 +49,29 @@ export function parseMoney(text) {
   return match ? Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0')) : null;
 }
 
-/** Slots of one day grouped by hour, the way the comb draws them. */
-export function byHour(slots) {
-  const hours = new Map();
-  for (const slot of slots) {
-    const hour = slot.time.slice(0, 2);
-    if (!hours.has(hour)) hours.set(hour, []);
-    hours.get(hour).push(slot);
-  }
-  return [...hours].map(([hour, items]) => ({ hour, slots: items }));
+/** Slots of one day split the way people think of it; empty parts are left out. */
+export function byPartOfDay(slots) {
+  const parts = [
+    { name: 'Mattina', until: 13 * 60 },
+    { name: 'Pomeriggio', until: 18 * 60 },
+    { name: 'Sera', until: 24 * 60 },
+  ].map((part) => ({ ...part, slots: [] }));
+  for (const slot of slots) parts.find((part) => minutes(slot.time) < part.until).slots.push(slot);
+  return parts.filter((part) => part.slots.length);
 }
+
+/** ISO weekday, 1 = Monday. */
+export const isoWeekday = (iso) => ((asDate(iso).getUTCDay() + 6) % 7) + 1;
+
+/** The seven days, Monday first, of the week a day belongs to. */
+export function weekOf(iso) {
+  const monday = addDays(iso, 1 - isoWeekday(iso));
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+}
+
+/** Date and time on the salon's wall clock, wherever the browser is: "2026-03-05T10:15". */
+export function wallClock(timeZone, instant = new Date()) {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short', timeStyle: 'short' }).format(instant).replace(' ', 'T');
+}
+
+export const CATEGORIES = { CAPELLI: 'Capelli', BARBA: 'Barba', STYLING: 'Styling' };

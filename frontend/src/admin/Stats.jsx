@@ -15,9 +15,9 @@ export default function Stats({ salon }) {
     <>
       <div className="toolbar">
         <h1>Incassi</h1>
-        <div className="toolbar-group" role="group" aria-label="Periodo">
+        <div className="segmented" role="group" aria-label="Periodo">
           {PERIODS.map((p) => (
-            <button type="button" className="secondary" key={p} aria-pressed={p === period} onClick={() => setPeriod(p)}>Ultimi {p} giorni</button>
+            <button type="button" key={p} aria-pressed={p === period} onClick={() => setPeriod(p)}>{p} giorni</button>
           ))}
         </div>
       </div>
@@ -25,11 +25,14 @@ export default function Stats({ salon }) {
         <p className="empty">Ancora nessun incasso in questo periodo. Contano gli appuntamenti segnati come completati in agenda.</p>
       ) : (
         <>
-          <p className="stats-lead">
-            <b>{money(stats.revenueCents)}</b> da {stats.completed} appuntamenti completati, in media {money(Math.round(stats.revenueCents / stats.completed / 100) * 100)} l’uno.
-            {' '}{stats.noShows === 0 ? 'Nessuna assenza' : `${stats.noShows} assenze (${Math.round((stats.noShows / attended) * 100)}%)`}, {stats.cancelled} annullamenti.
-          </p>
-          <DailyRevenue days={stats.days} />
+          <dl className="figures">
+            <div className="figure-main"><dt>Incassato</dt><dd>{money(stats.revenueCents)}</dd></div>
+            <div><dt>Appuntamenti completati</dt><dd>{stats.completed}</dd></div>
+            <div><dt>Spesa media</dt><dd>{money(Math.round(stats.revenueCents / stats.completed / 100) * 100)}</dd></div>
+            <div><dt>Clienti non presentati</dt><dd>{stats.noShows} <small>{Math.round((stats.noShows / attended) * 100)}%</small></dd></div>
+            <div><dt>Annullamenti</dt><dd>{stats.cancelled}</dd></div>
+          </dl>
+          <DailyRevenue key={period} days={stats.days} />
           <div className="stats-columns">
             <Ranking title="Per servizio" rows={stats.services} />
             <Ranking title="Per persona" rows={stats.staff} />

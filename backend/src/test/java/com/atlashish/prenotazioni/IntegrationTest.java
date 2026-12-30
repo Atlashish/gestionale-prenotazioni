@@ -95,7 +95,7 @@ abstract class IntegrationTest {
 
     @BeforeEach
     void freshSalon() throws Exception {
-        jdbc.execute("truncate booking, time_off, app_user, working_hours, staff_service, staff_member, service_offering");
+        jdbc.execute("truncate product, booking, time_off, app_user, working_hours, staff_service, staff_member, service_offering");
         MAIL.purgeEmailFromAllMailboxes();
         haircut = services.save(new ServiceOffering("Taglio", "", 30, 2000));
         anna = member("Anna");

@@ -1,26 +1,35 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router';
+import { Link, NavLink } from 'react-router';
+import Strands from './Strands.jsx';
 
-/** The blue panel shaped like a comb, with the salon on it, beside the page's content. */
+/** The salon's header, the page's content and, when there is one, the summary that follows along. */
 export default function Shell({ salon, title, aside, children }) {
   useEffect(() => {
     if (salon) document.title = `${title} | ${salon.name}`;
   }, [salon, title]);
 
   return (
-    <div className="shell">
-      <header className="panel">
-        <div className="panel-inner">
+    <div className="page">
+      <header className="hero">
+        <Strands />
+        <nav className="hero-nav" aria-label="Pagine">
+          <NavLink to="/prenota">Prenota</NavLink>
+          <NavLink to="/prodotti">Prodotti</NavLink>
+        </nav>
+        <div className="hero-inner">
           <Link to="/" className="wordmark">{salon?.name ?? ' '}</Link>
           <p className="tagline">{salon?.tagline}</p>
-          {aside}
           <address>
-            {salon?.address}<br />
+            <span>{salon?.address}</span>
             {salon && <a href={`tel:${salon.phone.replaceAll(' ', '')}`}>{salon.phone}</a>}
           </address>
         </div>
       </header>
-      <main className="content">{children}</main>
+      <div className={aside ? 'layout with-aside' : 'layout'}>
+        <main className="content">{children}</main>
+        {aside}
+      </div>
+      <footer className="footer"><Link to="/admin">Area riservata</Link></footer>
     </div>
   );
 }

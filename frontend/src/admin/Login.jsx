@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
 import Field from '../Field.jsx';
+import Strands from '../public/Strands.jsx';
 
 export default function Login({ salon, onSignedIn }) {
   const [error, setError] = useState(null);
@@ -18,6 +19,7 @@ export default function Login({ salon, onSignedIn }) {
 
   return (
     <main className="login">
+      <Strands />
       <form onSubmit={submit}>
         <p className="wordmark">{salon.name}</p>
         <h1>Entra nella gestione</h1>
