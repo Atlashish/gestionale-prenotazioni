@@ -53,9 +53,18 @@ public class BookingService {
     }
 
     public PublicBookingView bookOnline(PublicBookingRequest r) {
+        requireReasonableUse(r.customerEmail().strip());
         StaffMember member = availability.findStaffFor(r.serviceId(), r.staffId(), r.startsAt())
                 .orElseThrow(BookingService::slotTaken);
         return publicView(create(findService(r.serviceId()), member, r.startsAt(), r.customer()));
+    }
+
+    /** Anyone can type anyone's address: this keeps the form from flooding a stranger's inbox. */
+    private void requireReasonableUse(String email) {
+        long recent = bookings.countCreatedSince(email, LocalDateTime.now(clock).minusDays(1));
+        if (recent >= salon.maxDailyBookingsPerEmail()) {
+            throw ApiException.rejected("Troppe prenotazioni con questa email. Chiama il salone: " + salon.phone() + ".");
+        }
     }
 
     /** The desk may book outside opening hours or at short notice, but never on top of another booking. */

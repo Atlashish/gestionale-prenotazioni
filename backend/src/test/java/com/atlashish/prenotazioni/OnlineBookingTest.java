@@ -2,6 +2,8 @@ package com.atlashish.prenotazioni;
 
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.List;
@@ -24,7 +26,7 @@ class OnlineBookingTest extends IntegrationTest {
 
         assertThat(freeSlots("2026-03-05")).contains("09:30:00", "10:30:00")
                 .doesNotContain("09:45:00", "10:00:00", "10:15:00");
-        assertThat(MAIL.waitForIncomingEmail(5000, 1)).isTrue();
+        assertThat(MAIL.getReceivedMessages()).hasSize(1);
         var message = MAIL.getReceivedMessages()[0];
         assertThat(message.getSubject()).contains("5 marzo alle 10:00");
         assertThat(message.getContent().toString()).contains("la tua prenotazione è confermata", "/prenotazione/" + token);
@@ -66,6 +68,31 @@ class OnlineBookingTest extends IntegrationTest {
         mvc.perform(json(post("/api/public/bookings"), body)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields.customerEmail").exists())
                 .andExpect(jsonPath("$.fields.privacyAccepted").exists());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Vinci su http://truffa.example", "Vai su truffa.example", "Anna\\nHai vinto"})
+    void nameCannotCarryAMessageIntoTheEmail(String name) throws Exception {
+        String body = onlineBooking(anna, "2026-03-05T10:00").replace("Carla Prova", name);
+        mvc.perform(json(post("/api/public/bookings"), body)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.customerName").exists());
+        assertThat(MAIL.getReceivedMessages()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Niccolò D'Amico", "Anna-Maria Dell’Orto", "G. Łukasz"})
+    void realNamesAreAccepted(String name) throws Exception {
+        String body = onlineBooking(anna, "2026-03-05T10:00").replace("Carla Prova", name);
+        mvc.perform(json(post("/api/public/bookings"), body)).andExpect(status().isCreated());
+    }
+
+    @Test
+    void oneAddressCannotBeFloodedByBookingAndCancelling() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            String token = read(book("2026-03-05T10:00").andExpect(status().isCreated()), "$.token");
+            mvc.perform(post("/api/public/bookings/{token}/cancel", token).with(csrf())).andExpect(status().isOk());
+        }
+        book("2026-03-05T10:00").andExpect(status().isUnprocessableContent());
     }
 
     @Test

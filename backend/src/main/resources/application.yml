@@ -57,6 +57,10 @@ salon:
   max-days-ahead: 60
   cancel-notice-hours: 24
   reminder-hours: 24
+  # Prenotazioni online accettate in 24 ore per la stessa email, annullate comprese.
+  max-daily-bookings-per-email: 5
+  # Scrive nel log il testo delle email non inviate: solo con dati finti.
+  log-emails: false
   # Primo accesso: creato all'avvio solo se non esiste ancora nessun utente.
   admin-email: ${ADMIN_EMAIL:}
   admin-password: ${ADMIN_PASSWORD:}

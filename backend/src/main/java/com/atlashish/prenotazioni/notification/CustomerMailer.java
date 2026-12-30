@@ -46,13 +46,18 @@ class CustomerMailer {
         message.setSubject(subject(notice));
         message.setText(body(notice));
         if (!mailConfigured) {
-            log.info("MAIL_HOST not set, email not sent:\n--- {}\n{}", message.getSubject(), message.getText());
+            // The text holds personal data and the private link: it is printed for invented customers only.
+            if (salon.logEmails()) {
+                log.info("MAIL_HOST not set, email not sent:\n--- {}\n{}", message.getSubject(), message.getText());
+            } else {
+                log.warn("MAIL_HOST not set: {} email for booking #{} not sent", notice.kind(), notice.bookingId());
+            }
             return;
         }
         try {
             mail.send(message);
         } catch (MailException e) {
-            log.error("Could not send the {} email for booking {}", notice.kind(), notice.token(), e);
+            log.error("Could not send the {} email for booking #{}", notice.kind(), notice.bookingId(), e);
         }
     }
 

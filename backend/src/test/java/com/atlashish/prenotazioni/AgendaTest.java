@@ -17,6 +17,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -125,15 +126,44 @@ class AgendaTest extends IntegrationTest {
     @Test
     void remindersGoOutOnce() throws Exception {
         mvc.perform(json(post("/api/public/bookings"), onlineBooking(anna, "2026-03-05T10:00")));
-        assertThat(MAIL.waitForIncomingEmail(5000, 1)).isTrue();
         reminders.remind();
+        assertThat(MAIL.getReceivedMessages()).hasSize(1);
         jdbc.update("update booking set starts_at = '2026-03-04 09:00', ends_at = '2026-03-04 09:30'");
         reminders.remind();
         reminders.remind();
-        assertThat(MAIL.waitForIncomingEmail(5000, 2)).isTrue();
-        Thread.sleep(300);
         assertThat(MAIL.getReceivedMessages()).hasSize(2);
         assertThat(MAIL.getReceivedMessages()[1].getSubject()).startsWith("Promemoria");
+    }
+
+    @Test
+    void staffDoNotSeeWhyAColleagueIsAway() throws Exception {
+        jdbc.update("""
+                insert into time_off (staff_id, starts_at, ends_at, reason) values
+                (?, '2026-03-05 09:00', '2026-03-05 10:00', 'Visita medica'),
+                (?, '2026-03-05 10:00', '2026-03-05 11:00', 'Corso'),
+                (null, '2026-03-06 00:00', '2026-03-07 00:00', 'Chiusura')""", bruno.getId(), anna.getId());
+        var request = get("/api/admin/time-off").param("from", "2026-03-01").param("to", "2026-03-31");
+        mvc.perform(request.with(as(ANNA_LOGIN))).andExpect(jsonPath("$[*].reason", contains("Corso", "Chiusura")));
+    }
+
+    @Test
+    void openSessionsEndWhenThePasswordChangesOrThePersonLeaves() throws Exception {
+        MockHttpSession beforeChange = signIn(ANNA_LOGIN, PASSWORD);
+        mvc.perform(agenda().session(beforeChange)).andExpect(status().isOk());
+        mvc.perform(json(put("/api/admin/staff/{id}/account", anna.getId()),
+                "{\"email\": \"anna@test.it\", \"password\": \"nuova-password\"}").with(as(ADMIN)))
+                .andExpect(status().isNoContent());
+        mvc.perform(agenda().session(beforeChange)).andExpect(status().isUnauthorized());
+
+        MockHttpSession beforeLeaving = signIn(ANNA_LOGIN, "nuova-password");
+        mvc.perform(agenda().session(beforeLeaving)).andExpect(status().isOk());
+        jdbc.update("update staff_member set active = false where id = ?", anna.getId());
+        mvc.perform(agenda().session(beforeLeaving)).andExpect(status().isUnauthorized());
+    }
+
+    private MockHttpSession signIn(String email, String password) throws Exception {
+        return (MockHttpSession) mvc.perform(post("/api/auth/login").with(csrf()).param("username", email)
+                .param("password", password)).andExpect(status().isNoContent()).andReturn().getRequest().getSession();
     }
 
     @Test

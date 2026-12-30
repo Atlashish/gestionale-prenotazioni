@@ -9,6 +9,7 @@ import com.atlashish.prenotazioni.catalog.CatalogDtos.StaffView;
 import com.atlashish.prenotazioni.catalog.CatalogDtos.TimeOffRequest;
 import com.atlashish.prenotazioni.catalog.CatalogDtos.TimeOffView;
 import com.atlashish.prenotazioni.config.ApiException;
+import com.atlashish.prenotazioni.security.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -98,9 +99,12 @@ public class CatalogService {
         }
     }
 
+    /** Staff see closures and their own absences: why a colleague is away is not their business. */
     @Transactional(readOnly = true)
-    public List<TimeOffView> timeOff(LocalDateTime from, LocalDateTime to) {
-        return timeOff.findOverlapping(from, to).stream().map(TimeOffView::of).toList();
+    public List<TimeOffView> timeOff(LocalDateTime from, LocalDateTime to, CurrentUser user) {
+        return timeOff.findOverlapping(from, to).stream()
+                .filter(t -> t.getStaff() == null || user.canSee(t.getStaff().getId()))
+                .map(TimeOffView::of).toList();
     }
 
     public TimeOffView addTimeOff(TimeOffRequest r) {

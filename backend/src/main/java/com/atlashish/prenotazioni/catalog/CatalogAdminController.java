@@ -6,8 +6,10 @@ import com.atlashish.prenotazioni.catalog.CatalogDtos.StaffRequest;
 import com.atlashish.prenotazioni.catalog.CatalogDtos.StaffView;
 import com.atlashish.prenotazioni.catalog.CatalogDtos.TimeOffRequest;
 import com.atlashish.prenotazioni.catalog.CatalogDtos.TimeOffView;
+import com.atlashish.prenotazioni.security.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -65,8 +67,9 @@ class CatalogAdminController {
     }
 
     @GetMapping("/time-off")
-    List<TimeOffView> timeOff(@RequestParam LocalDate from, @RequestParam LocalDate to) {
-        return catalog.timeOff(from.atStartOfDay(), to.plusDays(1).atStartOfDay());
+    List<TimeOffView> timeOff(@RequestParam LocalDate from, @RequestParam LocalDate to,
+                              @AuthenticationPrincipal CurrentUser user) {
+        return catalog.timeOff(from.atStartOfDay(), to.plusDays(1).atStartOfDay(), user);
     }
 
     @PostMapping("/time-off")

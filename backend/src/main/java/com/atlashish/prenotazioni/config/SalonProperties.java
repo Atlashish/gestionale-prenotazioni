@@ -23,6 +23,8 @@ public record SalonProperties(
         @Min(1) int maxDaysAhead,
         @Min(0) int cancelNoticeHours,
         @Min(1) int reminderHours,
+        @Min(1) int maxDailyBookingsPerEmail,
+        boolean logEmails,
         String adminEmail,
         String adminPassword) {
 }

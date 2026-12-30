@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 
@@ -22,9 +23,10 @@ import org.springframework.security.web.authentication.logout.HttpStatusReturnin
 class SecurityConfig {
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http) throws Exception {
+    SecurityFilterChain security(HttpSecurity http, AppUserRepository users) throws Exception {
         return http
                 .csrf(CsrfConfigurer::spa)
+                .addFilterBefore(new StaleSessionFilter(users), AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/admin/bookings/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/admin/services", "/api/admin/staff", "/api/admin/time-off")

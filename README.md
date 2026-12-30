@@ -64,6 +64,7 @@ Scelte che contano:
 - **Le email non bloccano nulla.** Partono dopo il salvataggio e su un altro thread: se il server di posta è fermo, la prenotazione resta valida.
 - **Sessione con cookie e protezione CSRF**, non token salvati nel browser: front-end e back-end sono la stessa applicazione.
 - **Ruoli verificati sul server.** Un collaboratore che chiede la prenotazione di un collega riceve «non trovata».
+- **Le sessioni aperte decadono subito** se cambia la password o la persona non lavora più in salone.
 - **Prezzo copiato nella prenotazione**, così cambiare il listino non altera gli incassi passati.
 
 ## Adattarlo a un'altra attività
@@ -87,13 +88,13 @@ cd frontend && npm run dev      # http://localhost:5173, con il back-end avviato
 | `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` | PostgreSQL, con URL `jdbc:postgresql://…` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primo accesso del titolare, usate solo se non esiste ancora nessun utente |
 | `PUBLIC_URL` | Indirizzo del sito, per i link nelle email |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM` | Server di posta. Senza `MAIL_HOST` le email finiscono nel log |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM` | Server di posta. Senza `MAIL_HOST` le email non partono e il log lo segnala |
 | `API_DOCS` | `true` per pubblicare la documentazione delle API |
 
 Il cookie di sessione viaggia solo su HTTPS.
 
 ## Cosa manca per un uso reale
 
-- Un limite ai tentativi di accesso e alle prenotazioni ripetute dallo stesso visitatore.
+- Un limite ai tentativi di accesso e alle richieste dallo stesso indirizzo IP (oggi il limite è di 5 prenotazioni al giorno per email).
 - L'informativa privacy del cliente e la cancellazione automatica dei dati vecchi.
 - Pagamenti o acconti online, più sedi, SMS o WhatsApp.

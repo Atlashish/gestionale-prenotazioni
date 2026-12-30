@@ -17,6 +17,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.task.SyncTaskExecutor;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -45,7 +47,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 @SpringBootTest(properties = {"spring.mail.properties.mail.smtp.auth=false",
         "spring.mail.properties.mail.smtp.starttls.enable=false"})
 @AutoConfigureMockMvc
-@Import({EmbeddedPostgresConfig.class, IntegrationTest.FixedClock.class})
+@Import({EmbeddedPostgresConfig.class, IntegrationTest.TestSetup.class})
 abstract class IntegrationTest {
 
     protected static final String ADMIN = "admin@test.it";
@@ -65,7 +67,13 @@ abstract class IntegrationTest {
     }
 
     @TestConfiguration
-    static class FixedClock {
+    static class TestSetup {
+        /** Emails go out before the request returns, so none can arrive late in the next test. */
+        @Bean({"applicationTaskExecutor", "taskExecutor"})
+        TaskExecutor sameThread() {
+            return new SyncTaskExecutor();
+        }
+
         @Bean
         @Primary
         Clock testClock() {

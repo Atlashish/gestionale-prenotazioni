@@ -15,6 +15,12 @@ public final class BookingDtos {
     /** Blank passes here because @NotBlank already reports it, with a clearer message. */
     private static final String PHONE = "\\s*|\\+?[0-9 ]{6,20}";
 
+    /**
+     * The name ends up in an email to an address nobody has verified: no line breaks, links or
+     * domains, so the form cannot be used to send messages in the salon's name.
+     */
+    private static final String NAME = "(?:[\\p{L}\\p{M}'’ -]|\\.(?= |$))*";
+
     private BookingDtos() {
     }
 
@@ -22,7 +28,8 @@ public final class BookingDtos {
             @NotNull(message = "Scegli un servizio") Long serviceId,
             Long staffId,
             @NotNull(message = "Scegli un orario") LocalDateTime startsAt,
-            @NotBlank(message = "Scrivi nome e cognome") @Size(max = 120) String customerName,
+            @NotBlank(message = "Scrivi nome e cognome") @Size(max = 120)
+            @Pattern(regexp = NAME, message = "Usa solo lettere, spazi, apostrofi e trattini") String customerName,
             @NotBlank(message = "Scrivi la tua email") @Email(message = "Email non valida") @Size(max = 160) String customerEmail,
             @NotBlank(message = "Scrivi il tuo telefono") @Pattern(regexp = PHONE, message = "Telefono non valido") String customerPhone,
             @Size(max = 500, message = "Massimo 500 caratteri") String notes,

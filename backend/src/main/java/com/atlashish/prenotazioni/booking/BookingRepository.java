@@ -19,6 +19,9 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @EntityGraph(attributePaths = {"service", "staff"})
     List<Booking> findByStartsAtGreaterThanEqualAndStartsAtLessThanOrderByStartsAt(LocalDateTime from, LocalDateTime to);
 
+    @Query("select count(b) from Booking b where lower(b.customerEmail) = lower(:email) and b.createdAt > :since")
+    long countCreatedSince(String email, LocalDateTime since);
+
     @EntityGraph(attributePaths = {"service", "staff"})
     Optional<Booking> findByToken(UUID token);
 
