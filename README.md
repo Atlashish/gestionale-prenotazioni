@@ -10,7 +10,7 @@ Applicazione web per attività che lavorano su appuntamento: i clienti prenotano
 
 | Prenotazione | Prodotti |
 |---|---|
-| ![Pagina di prenotazione](docs/prenota.png) | ![Prodotti](docs/prodotti.png) |
+| ![Pagina di prenotazione](docs/pagina-prenotazione.png) | ![Prodotti](docs/prodotti.png) |
 
 ## Il problema che risolve
 
@@ -22,9 +22,9 @@ Chi prende appuntamenti al telefono si interrompe di continuo, segna due persone
 
 | Agenda del giorno | Incassi |
 |---|---|
-| ![Agenda](docs/agenda.png) | ![Incassi](docs/incassi.png) |
+| ![Agenda](docs/gestione-agenda.png) | ![Incassi](docs/gestione-incassi.png) |
 
-<img src="docs/telefono.png" alt="La prenotazione dal telefono" width="280">
+<img src="docs/prenotazione-telefono.png" alt="La prenotazione dal telefono" width="280">
 
 ## Provarlo
 
